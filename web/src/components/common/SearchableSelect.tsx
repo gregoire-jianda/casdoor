@@ -11,7 +11,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import {Popover, PopoverContent, PopoverTrigger} from "@/components/ui/popover";
-import {cn} from "@/lib/utils";
+import {cn, foldForSearch} from "@/lib/utils";
 
 export interface SearchableOption {
   value: string;
@@ -82,10 +82,10 @@ export function SearchableSelect({
         <Command
           filter={(itemValue, search) => {
             const option = items.find((o) => o.value === itemValue);
-            const haystack = `${itemValue} ${option?.keywords ?? ""} ${
+            const haystack = foldForSearch(`${itemValue} ${option?.keywords ?? ""} ${
               typeof option?.label === "string" ? option.label : ""
-            }`.toLowerCase();
-            return haystack.includes(search.toLowerCase()) ? 1 : 0;
+            }`);
+            return haystack.includes(foldForSearch(search)) ? 1 : 0;
           }}
         >
           <CommandInput placeholder={i18next.t("general:Search")} onValueChange={onSearch} />

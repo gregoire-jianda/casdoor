@@ -12,7 +12,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import {Popover, PopoverContent, PopoverTrigger} from "@/components/ui/popover";
-import {cn} from "@/lib/utils";
+import {cn, foldForSearch} from "@/lib/utils";
 
 export interface MultiSelectOption {
   value: string;
@@ -120,8 +120,8 @@ export function MultiSelect({
         <Command
           filter={(itemValue, searchValue) => {
             const option = options.find((o) => o.value === itemValue);
-            const haystack = `${itemValue} ${option?.keywords ?? ""}`.toLowerCase();
-            return haystack.includes(searchValue.toLowerCase()) ? 1 : 0;
+            const haystack = foldForSearch(`${itemValue} ${option?.keywords ?? ""}`);
+            return haystack.includes(foldForSearch(searchValue)) ? 1 : 0;
           }}
         >
           <CommandInput placeholder={i18next.t("general:Search")} value={search} onValueChange={updateSearch} />

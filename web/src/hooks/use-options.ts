@@ -76,11 +76,14 @@ export function useOrganizationOptions(): SearchableOption[] {
 export type SearchOptions = SearchableOption[] & {onSearch: (text: string) => void};
 
 const SEARCH_DELAY_MS = 300;
+const SEARCH_PAGE_SIZE = 100;
+const SEARCH_FIELDS = ["name", "displayName"];
 
 /**
  * An organization can have more users than the first page holds, so once that
- * page is full the search text is also sent to the backend (by name, like the
- * antd PaginateSelect did) and the matches are added to the options.
+ * page is full the search text is also sent to the backend, by name like the
+ * antd PaginateSelect did and by display name like the in-browser filter, and
+ * the matches are added to the options.
  */
 function useUserList(organizationName: string): {items: any[]; onSearch: (text: string) => void} {
   const firstPage = useList(() => (organizationName ? UserBackend.getUsers(organizationName, 1, PAGE_SIZE) : null), [organizationName]);
@@ -96,10 +99,10 @@ function useUserList(organizationName: string): {items: any[]; onSearch: (text: 
     }
     let cancelled = false;
     const timer = setTimeout(() => {
-      UserBackend.getUsers(organizationName, 1, PAGE_SIZE, "name", encodeURIComponent(text))
-        .then((res: any) => {
-          if (!cancelled && res?.status === "ok") {
-            setMatches(res.data ?? []);
+      Promise.all(SEARCH_FIELDS.map((field) => UserBackend.getUsers(organizationName, 1, SEARCH_PAGE_SIZE, field, text)))
+        .then((results: any[]) => {
+          if (!cancelled) {
+            setMatches(results.flatMap((res) => (res?.status === "ok" ? res.data ?? [] : [])));
           }
         })
         .catch(() => undefined);
@@ -114,8 +117,11 @@ function useUserList(organizationName: string): {items: any[]; onSearch: (text: 
     if (matches.length === 0) {
       return firstPage;
     }
-    const known = new Set(firstPage.map((user: any) => `${user.owner}/${user.name}`));
-    return [...firstPage, ...matches.filter((user: any) => !known.has(`${user.owner}/${user.name}`))];
+    const byId = new Map<string, any>();
+    for (const user of [...firstPage, ...matches]) {
+      byId.set(`${user.owner}/${user.name}`, byId.get(`${user.owner}/${user.name}`) ?? user);
+    }
+    return [...byId.values()];
   }, [firstPage, matches]);
 
   return {items, onSearch: setSearch};
