@@ -32,6 +32,8 @@ interface MultiSelectProps {
   /** allow values that are not part of `options` (free tagging) */
   creatable?: boolean;
   maxDisplay?: number;
+  /** called with the search text, for option lists that load more matches from the backend */
+  onSearch?: (text: string) => void;
 }
 
 /** Replacement for antd's `<Select mode="multiple" />`. */
@@ -44,6 +46,7 @@ export function MultiSelect({
   className,
   creatable = false,
   maxDisplay = 20,
+  onSearch,
 }: MultiSelectProps) {
   const [open, setOpen] = React.useState(false);
   const [search, setSearch] = React.useState("");
@@ -53,6 +56,11 @@ export function MultiSelect({
     (v: string) => options.find((o) => o.value === v)?.label ?? v,
     [options],
   );
+
+  const updateSearch = (text: string) => {
+    setSearch(text);
+    onSearch?.(text);
+  };
 
   const toggle = (v: string) => {
     if (selected.includes(v)) {
@@ -116,7 +124,7 @@ export function MultiSelect({
             return haystack.includes(searchValue.toLowerCase()) ? 1 : 0;
           }}
         >
-          <CommandInput placeholder={i18next.t("general:Search")} value={search} onValueChange={setSearch} />
+          <CommandInput placeholder={i18next.t("general:Search")} value={search} onValueChange={updateSearch} />
           <CommandList>
             <CommandEmpty>{i18next.t("general:No data")}</CommandEmpty>
             <CommandGroup>
@@ -125,7 +133,7 @@ export function MultiSelect({
                   value={search.trim()}
                   onSelect={() => {
                     toggle(search.trim());
-                    setSearch("");
+                    updateSearch("");
                   }}
                 >
                   <Check className="mr-2 h-4 w-4 opacity-0" />

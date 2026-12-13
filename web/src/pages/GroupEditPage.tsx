@@ -65,6 +65,7 @@ export default function GroupEditPage() {
       name: "manager",
       labelKey: "group:Manager",
       options: () => [{value: "", label: "-"}, ...users],
+      onSearch: users.onSearch,
     },
     {
       // read-only: membership is edited from the user page, as in the antd frontend

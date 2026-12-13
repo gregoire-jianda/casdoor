@@ -56,6 +56,7 @@ export default function CouponEditPage() {
       labelKey: "general:Users",
       when: (ctx) => ctx.record.scope === "user",
       options: () => users,
+      onSearch: users.onSearch,
     },
     {type: "number", name: "quantity", labelKey: "product:Quantity"},
     {type: "number", name: "usedCount", labelKey: "invitation:Used count", disabled: () => true},

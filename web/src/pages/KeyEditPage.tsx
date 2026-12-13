@@ -45,6 +45,7 @@ export default function KeyEditPage() {
       labelKey: "general:User",
       when: (ctx) => ctx.record.type === "User",
       options: () => users,
+      onSearch: users.onSearch,
     },
     {type: "text", name: "accessKey", labelKey: "general:Access key", disabled: () => true},
     {type: "text", name: "accessSecret", labelKey: "cert:Access secret", disabled: () => true},

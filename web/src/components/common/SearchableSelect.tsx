@@ -32,6 +32,8 @@ interface SearchableSelectProps {
   contentClassName?: string;
   /** keep a value that is not part of options (e.g. loaded from the backend) */
   allowUnknownValue?: boolean;
+  /** called with the search text, for option lists that load more matches from the backend */
+  onSearch?: (text: string) => void;
 }
 
 /**
@@ -47,6 +49,7 @@ export function SearchableSelect({
   className,
   contentClassName,
   allowUnknownValue = true,
+  onSearch,
 }: SearchableSelectProps) {
   const [open, setOpen] = React.useState(false);
 
@@ -85,7 +88,7 @@ export function SearchableSelect({
             return haystack.includes(search.toLowerCase()) ? 1 : 0;
           }}
         >
-          <CommandInput placeholder={i18next.t("general:Search")} />
+          <CommandInput placeholder={i18next.t("general:Search")} onValueChange={onSearch} />
           <CommandList>
             <CommandEmpty>{i18next.t("general:No data")}</CommandEmpty>
             <CommandGroup>
