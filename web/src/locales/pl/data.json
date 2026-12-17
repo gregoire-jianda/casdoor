@@ -1833,6 +1833,8 @@
     "Separation of duties - Tooltip": "Żaden użytkownik nie może mieć dwóch lub więcej ról z reguły, np. wnioskodawcy i zatwierdzającego. Zapis łamiący regułę jest odrzucany",
     "Sessions and accounts": "Sesje i konta",
     "Sign-in alerts": "Alerty logowania",
+    "Skip MFA for LDAP": "Pomiń MFA dla LDAP",
+    "Skip MFA for LDAP - Tooltip": "Po włączeniu wbudowany serwer LDAP akceptuje użytkowników z MFA po samej weryfikacji hasła, np. dla aplikacji logujących użytkowników przez LDAP, które nie mogą zażądać kodu OTP. MFA przy logowaniu przez przeglądarkę pozostaje bez zmian. Tylko globalni administratorzy mogą to zmienić",
     "Skip MFA for RADIUS": "Pomiń MFA dla RADIUS",
     "Skip MFA for RADIUS - Tooltip": "Po włączeniu wbudowany serwer RADIUS akceptuje użytkowników z MFA po samej weryfikacji hasła, bez żądania kodu OTP, np. dla klientów Wi-Fi WPA2/WPA3-Enterprise, którzy nie mogą na nie odpowiedzieć. MFA przy logowaniu przez przeglądarkę nie jest zmieniane. Tylko administratorzy globalni mogą to zmienić",
     "Soft deletion": "Miękkie usuwanie",

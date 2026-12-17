@@ -1833,6 +1833,8 @@
     "Separation of duties - Tooltip": "Kein Benutzer darf zwei oder mehr Rollen einer Regel haben, etwa Antragsteller und Genehmiger. Speichern, das eine Regel verletzt, wird abgelehnt",
     "Sessions and accounts": "Sitzungen und Konten",
     "Sign-in alerts": "Anmeldewarnungen",
+    "Skip MFA for LDAP": "MFA für LDAP überspringen",
+    "Skip MFA for LDAP - Tooltip": "Wenn aktiviert, akzeptiert der integrierte LDAP-Server Benutzer mit MFA allein nach der Passwortprüfung, z. B. für Anwendungen, die Benutzer über LDAP anmelden und kein OTP abfragen können. Die MFA der Web-Anmeldung ist nicht betroffen. Nur globale Administratoren können dies ändern",
     "Skip MFA for RADIUS": "MFA für RADIUS überspringen",
     "Skip MFA for RADIUS - Tooltip": "Wenn aktiviert, akzeptiert der integrierte RADIUS-Server Benutzer mit MFA allein nach der Passwortprüfung, ohne OTP-Abfrage, z. B. für WPA2/WPA3-Enterprise-WLAN-Clients, die diese nicht beantworten können. MFA bei der Web-Anmeldung ist nicht betroffen. Nur globale Administratoren können dies ändern",
     "Soft deletion": "Softe Löschung",

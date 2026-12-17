@@ -139,11 +139,20 @@ func handleBind(w ldap.ResponseWriter, m *ldap.Message) {
 		}
 
 		if bindUser.IsMfaEnabled() {
-			log.Printf("Bind failed User=%s, ErrMsg=the user has MFA enabled", string(r.Name()))
-			res.SetResultCode(ldap.LDAPResultInvalidCredentials)
-			res.SetDiagnosticMessage("the user has MFA enabled and cannot bind with a password")
-			w.Write(res)
-			return
+			org, err := object.GetOrganizationByUser(bindUser)
+			if err != nil {
+				log.Printf("Bind failed User=%s, ErrMsg=%s", string(r.Name()), err)
+				res.SetResultCode(ldap.LDAPResultOperationsError)
+				w.Write(res)
+				return
+			}
+			if org == nil || !org.DisableLdapMfa {
+				log.Printf("Bind failed User=%s, ErrMsg=the user has MFA enabled", string(r.Name()))
+				res.SetResultCode(ldap.LDAPResultInvalidCredentials)
+				res.SetDiagnosticMessage("the user has MFA enabled and cannot bind with a password")
+				w.Write(res)
+				return
+			}
 		}
 
 		err = object.CheckPasswordOnlySignin(bindUser, "", "en")

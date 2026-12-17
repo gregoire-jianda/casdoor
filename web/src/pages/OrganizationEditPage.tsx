@@ -685,6 +685,13 @@ export default function OrganizationEditPage() {
               </ConfirmButton>
             )}
           </FormRow>
+          <FormRow labelKey="organization:Skip MFA for LDAP">
+            <Switch
+              checked={!!organization.disableLdapMfa}
+              disabled={!Setting.isAdminUser(account)}
+              onCheckedChange={(v) => update("disableLdapMfa", v)}
+            />
+          </FormRow>
           <FormRow labelKey="organization:Enable RADIUS">
             <Switch
               checked={!!organization.enableRadius}

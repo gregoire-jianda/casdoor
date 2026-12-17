@@ -1836,6 +1836,8 @@
     "Separation of duties - Tooltip": "同一用户不能同时拥有一条规则里的两个及以上角色，例如申请人和审批人。保存会造成冲突的角色或用户时直接拒绝",
     "Sessions and accounts": "会话与账号",
     "Sign-in alerts": "登录提醒",
+    "Skip MFA for LDAP": "LDAP跳过MFA",
+    "Skip MFA for LDAP - Tooltip": "启用后，内置LDAP服务器对开启了MFA的用户只校验密码，用于通过LDAP登录且无法要求输入动态口令的应用。网页登录的MFA不受影响。仅全局管理员可以修改",
     "Skip MFA for RADIUS": "RADIUS跳过MFA",
     "Skip MFA for RADIUS - Tooltip": "启用后，内置RADIUS服务器对开启了MFA的用户只校验密码、不再要求输入动态口令，用于WPA2/WPA3企业级Wi-Fi等无法输入动态口令的客户端。网页登录的MFA不受影响。仅全局管理员可以修改",
     "Soft deletion": "软删除",

@@ -1918,6 +1918,8 @@
     "Sign-in alerts": "Sign-in alerts",
     "Signal scores": "Signal scores",
     "Signal scores - Tooltip": "Leave a score empty to use the default shown in it. New device, location and country only count once the user has signed in before",
+    "Skip MFA for LDAP": "Skip MFA for LDAP",
+    "Skip MFA for LDAP - Tooltip": "When enabled, the built-in LDAP server accepts users with MFA after the password check alone, e.g. for applications that sign users in over LDAP and cannot ask for an OTP. MFA for web sign-in is not affected. Only global admins can change this",
     "Skip MFA for RADIUS": "Skip MFA for RADIUS",
     "Skip MFA for RADIUS - Tooltip": "When enabled, the built-in RADIUS server accepts users with MFA after the password check alone, without sending an OTP challenge, e.g. for WPA2/WPA3-Enterprise Wi-Fi clients that cannot answer it. MFA for web sign-in is not affected. Only global administrators can change it",
     "Soft deletion": "Soft deletion",

@@ -1833,6 +1833,8 @@
     "Separation of duties - Tooltip": "Hiçbir kullanıcı bir kuraldaki iki veya daha fazla role (talep eden ve onaylayan gibi) sahip olamaz. Kuralı bozan kayıt reddedilir",
     "Sessions and accounts": "Oturumlar ve hesaplar",
     "Sign-in alerts": "Giriş uyarıları",
+    "Skip MFA for LDAP": "LDAP için MFA'yı atla",
+    "Skip MFA for LDAP - Tooltip": "Etkinleştirildiğinde yerleşik LDAP sunucusu, MFA kullanan kullanıcıları yalnızca parola denetimiyle kabul eder; örneğin kullanıcıları LDAP üzerinden oturum açtıran ve OTP isteyemeyen uygulamalar için. Web oturumu açma MFA'sı etkilenmez. Bunu yalnızca genel yöneticiler değiştirebilir",
     "Skip MFA for RADIUS": "RADIUS için MFA'yı atla",
     "Skip MFA for RADIUS - Tooltip": "Etkinleştirildiğinde yerleşik RADIUS sunucusu, MFA kullanan kullanıcıları yalnızca parola denetimiyle, OTP istemeden kabul eder; örneğin buna yanıt veremeyen WPA2/WPA3-Enterprise Wi-Fi istemcileri için. Web oturum açmadaki MFA etkilenmez. Yalnızca genel yöneticiler değiştirebilir",
     "Soft deletion": "Yumuşak silme",
