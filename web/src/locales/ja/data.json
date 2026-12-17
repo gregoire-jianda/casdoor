@@ -1833,6 +1833,8 @@
     "Separation of duties - Tooltip": "1人のユーザーがルール内の2つ以上のロール（申請者と承認者など）を持つことはできません。違反する保存は拒否されます",
     "Sessions and accounts": "セッションとアカウント",
     "Sign-in alerts": "サインイン通知",
+    "Skip MFA for LDAP": "LDAPでMFAをスキップ",
+    "Skip MFA for LDAP - Tooltip": "有効にすると、組み込みLDAPサーバーはMFAを有効にしたユーザーをパスワード確認のみで受け付けます。LDAP経由でサインインし、OTPを要求できないアプリケーションなどに使用します。WebサインインのMFAには影響しません。グローバル管理者のみ変更できます",
     "Skip MFA for RADIUS": "RADIUSでMFAをスキップ",
     "Skip MFA for RADIUS - Tooltip": "有効にすると、組み込みRADIUSサーバーはMFAを有効にしたユーザーをパスワード確認のみで受け付け、OTPを要求しません。OTPに応答できないWPA2/WPA3-Enterprise Wi-Fiクライアントなどに使用します。WebサインインのMFA には影響しません。グローバル管理者のみ変更できます",
     "Soft deletion": "ソフト削除",

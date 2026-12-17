@@ -116,6 +116,7 @@ type Organization struct {
 
 	LdapAttributes     []string `xorm:"mediumtext" json:"ldapAttributes"`
 	EnableLdapPassword bool     `xorm:"bool" json:"enableLdapPassword"`
+	DisableLdapMfa     bool     `xorm:"bool" json:"disableLdapMfa"`
 	EnableRadius       bool     `xorm:"bool" json:"enableRadius"`
 	DisableRadiusMfa   bool     `xorm:"bool" json:"disableRadiusMfa"`
 
@@ -320,6 +321,7 @@ func UpdateOrganization(id string, organization *Organization, isGlobalAdmin boo
 		organization.BalanceCredit = org.BalanceCredit
 		organization.BalanceCurrency = org.BalanceCurrency
 		organization.EnableLdapPassword = org.EnableLdapPassword
+		organization.DisableLdapMfa = org.DisableLdapMfa
 		organization.EnableRadius = org.EnableRadius
 		organization.DisableRadiusMfa = org.DisableRadiusMfa
 		organization.DcrPolicy = org.DcrPolicy

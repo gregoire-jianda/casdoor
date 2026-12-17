@@ -1833,6 +1833,8 @@
     "Separation of duties - Tooltip": "Không người dùng nào được có từ hai vai trò trở lên trong một quy tắc, ví dụ người đề nghị và người phê duyệt. Lưu thay đổi vi phạm quy tắc sẽ bị từ chối",
     "Sessions and accounts": "Phiên và tài khoản",
     "Sign-in alerts": "Cảnh báo đăng nhập",
+    "Skip MFA for LDAP": "Bỏ qua MFA cho LDAP",
+    "Skip MFA for LDAP - Tooltip": "Khi bật, máy chủ LDAP tích hợp chấp nhận người dùng có MFA chỉ sau khi kiểm tra mật khẩu, ví dụ cho các ứng dụng đăng nhập người dùng qua LDAP và không thể yêu cầu OTP. MFA khi đăng nhập web không bị ảnh hưởng. Chỉ quản trị viên toàn cục mới có thể thay đổi",
     "Skip MFA for RADIUS": "Bỏ qua MFA cho RADIUS",
     "Skip MFA for RADIUS - Tooltip": "Khi bật, máy chủ RADIUS tích hợp chấp nhận người dùng có MFA chỉ sau khi kiểm tra mật khẩu, không yêu cầu OTP, ví dụ cho các máy khách Wi-Fi WPA2/WPA3-Enterprise không thể trả lời. MFA khi đăng nhập web không bị ảnh hưởng. Chỉ quản trị viên toàn cục mới có thể thay đổi",
     "Soft deletion": "Xóa mềm",

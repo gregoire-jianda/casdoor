@@ -1833,6 +1833,8 @@
     "Separation of duties - Tooltip": "Nenhum usuário pode ter duas ou mais funções de uma regra, como solicitante e aprovador. Salvar algo que viole uma regra é recusado",
     "Sessions and accounts": "Sessões e contas",
     "Sign-in alerts": "Alertas de login",
+    "Skip MFA for LDAP": "Ignorar MFA para LDAP",
+    "Skip MFA for LDAP - Tooltip": "Quando ativado, o servidor LDAP integrado aceita usuários com MFA apenas com a verificação de senha, por exemplo para aplicações que autenticam usuários via LDAP e não podem solicitar um OTP. A MFA do login na web não é afetada. Somente administradores globais podem alterar isso",
     "Skip MFA for RADIUS": "Ignorar MFA para RADIUS",
     "Skip MFA for RADIUS - Tooltip": "Quando ativado, o servidor RADIUS integrado aceita usuários com MFA apenas com a verificação de senha, sem solicitar um OTP, por exemplo para clientes Wi-Fi WPA2/WPA3-Enterprise que não conseguem respondê-lo. A MFA do login web não é afetada. Somente administradores globais podem alterá-lo",
     "Soft deletion": "Exclusão suave",
