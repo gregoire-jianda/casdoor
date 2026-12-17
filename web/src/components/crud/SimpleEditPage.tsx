@@ -52,10 +52,11 @@ export type EditField =
   | (BaseField & {type: "textarea"; rows?: number; placeholder?: string})
   | (BaseField & {type: "switch"})
   | (BaseField & {type: "tags"; placeholder?: string})
-  | (BaseField & {type: "select"; options: (ctx: Ctx) => SearchableOption[]})
+  | (BaseField & {type: "select"; options: (ctx: Ctx) => SearchableOption[]; onSearch?: (text: string) => void})
   | (BaseField & {
     type: "multiselect";
     options: (ctx: Ctx) => MultiSelectOption[];
+    onSearch?: (text: string) => void;
     /** a predicate when only some records may invent their own values */
     creatable?: boolean | ((ctx: Ctx) => boolean);
   })
@@ -288,6 +289,7 @@ export function SimpleEditPage({
           value={value ?? ""}
           onChange={(v) => set(v)}
           options={field.options(ctx)}
+          onSearch={field.onSearch}
         />
       );
       break;
@@ -299,6 +301,7 @@ export function SimpleEditPage({
           value={value ?? []}
           onChange={(v) => set(v)}
           options={field.options(ctx)}
+          onSearch={field.onSearch}
         />
       );
       break;

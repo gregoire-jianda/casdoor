@@ -144,7 +144,7 @@ export default function AccessReviewEditPage() {
         {value: "Reviewers", label: i18next.t("enterprise:The reviewers below, in turn")},
       ],
     },
-    {type: "multiselect", name: "reviewers", labelKey: "enterprise:Reviewers", disabled: isRunning, options: () => users},
+    {type: "multiselect", name: "reviewers", labelKey: "enterprise:Reviewers", disabled: isRunning, options: () => users, onSearch: users.onSearch},
     {type: "number", name: "durationDays", labelKey: "enterprise:Review period (days)", min: 1, max: 365, disabled: isRunning},
     {
       type: "select",

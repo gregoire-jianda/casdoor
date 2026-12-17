@@ -38,6 +38,7 @@ export default function PricingEditPage() {
       name: "users",
       labelKey: "pricing:Invited users",
       options: () => users,
+      onSearch: users.onSearch,
       when: (ctx) => ctx.record.isInviteOnly === true,
     },
     {type: "switch", name: "isEnabled", labelKey: "general:Is enabled"},

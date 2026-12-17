@@ -72,14 +72,69 @@ export function useOrganizationOptions(): SearchableOption[] {
   return React.useMemo(() => toNameOptions(items), [items]);
 }
 
-export function useUserOptions(organizationName: string): SearchableOption[] {
-  const items = useList(() => (organizationName ? UserBackend.getUsers(organizationName, 1, PAGE_SIZE) : null), [organizationName]);
-  return React.useMemo(() => toIdOptions(items), [items]);
+/** Options plus the callback a picker calls with its search text. */
+export type SearchOptions = SearchableOption[] & {onSearch: (text: string) => void};
+
+const SEARCH_DELAY_MS = 300;
+const SEARCH_PAGE_SIZE = 100;
+const SEARCH_FIELDS = ["name", "displayName"];
+
+/**
+ * An organization can have more users than the first page holds, so once that
+ * page is full the search text is also sent to the backend, by name like the
+ * antd PaginateSelect did and by display name like the in-browser filter, and
+ * the matches are added to the options.
+ */
+function useUserList(organizationName: string): {items: any[]; onSearch: (text: string) => void} {
+  const firstPage = useList(() => (organizationName ? UserBackend.getUsers(organizationName, 1, PAGE_SIZE) : null), [organizationName]);
+  const [search, setSearch] = React.useState("");
+  const [matches, setMatches] = React.useState<any[]>([]);
+  const isPartial = firstPage.length >= PAGE_SIZE;
+
+  React.useEffect(() => {
+    const text = search.trim();
+    if (!organizationName || !isPartial || text === "") {
+      setMatches((previous) => (previous.length === 0 ? previous : []));
+      return;
+    }
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      Promise.all(SEARCH_FIELDS.map((field) => UserBackend.getUsers(organizationName, 1, SEARCH_PAGE_SIZE, field, text)))
+        .then((results: any[]) => {
+          if (!cancelled) {
+            setMatches(results.flatMap((res) => (res?.status === "ok" ? res.data ?? [] : [])));
+          }
+        })
+        .catch(() => undefined);
+    }, SEARCH_DELAY_MS);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [organizationName, isPartial, search]);
+
+  const items = React.useMemo(() => {
+    if (matches.length === 0) {
+      return firstPage;
+    }
+    const byId = new Map<string, any>();
+    for (const user of [...firstPage, ...matches]) {
+      byId.set(`${user.owner}/${user.name}`, byId.get(`${user.owner}/${user.name}`) ?? user);
+    }
+    return [...byId.values()];
+  }, [firstPage, matches]);
+
+  return {items, onSearch: setSearch};
 }
 
-export function useUserNameOptions(organizationName: string): SearchableOption[] {
-  const items = useList(() => (organizationName ? UserBackend.getUsers(organizationName, 1, PAGE_SIZE) : null), [organizationName]);
-  return React.useMemo(() => toNameOptions(items), [items]);
+export function useUserOptions(organizationName: string): SearchOptions {
+  const {items, onSearch} = useUserList(organizationName);
+  return React.useMemo(() => Object.assign(toIdOptions(items), {onSearch}), [items, onSearch]);
+}
+
+export function useUserNameOptions(organizationName: string): SearchOptions {
+  const {items, onSearch} = useUserList(organizationName);
+  return React.useMemo(() => Object.assign(toNameOptions(items), {onSearch}), [items, onSearch]);
 }
 
 /**

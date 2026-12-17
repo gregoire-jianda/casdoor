@@ -52,7 +52,7 @@ export default function AgentEditPage() {
         </p>
       ),
     },
-    {type: "select", name: "manager", labelKey: "group:Manager", options: () => users},
+    {type: "select", name: "manager", labelKey: "group:Manager", options: () => users, onSearch: users.onSearch},
     {type: "switch", name: "isForbidden", labelKey: "user:Is forbidden"},
     {
       type: "custom",
