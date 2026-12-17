@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+# Build and restart a git-clone Casdoor install (systemd) onto a tag or a remote branch.
+#
+# This is a template. The script that runs on the server is an untracked copy, so switching
+# versions never touches it:
+#
+#   cp update.sh.template update.sh && chmod +x update.sh
+#
+# When the template changes, compare and copy it again: diff update.sh update.sh.template
+#
+# Usage, as root in the Casdoor folder ("fork" is the git remote of our fork):
+#
+#   ./update.sh fork/production    our branch: upstream + our fixes
+#   ./update.sh v4.37.0            a plain upstream release, without our fixes
+#   ./update.sh <commit>           roll back, the script prints the previous commit as "Was:"
+#
+# Back up the database on the way:
+#
+#   CASDOOR_DUMP_DIR=/root/dumps CASDOOR_MYSQL_DATABASE=casdoor ./update.sh fork/production
+#
+# The service is down during the build. If the build fails it stays down: roll back as above.
+# Local changes to tracked files (conf/app.conf) are stashed and restored.
+#
+# Optional environment:
+#   CASDOOR_SERVICE          systemd unit (default: casdoor)
+#   CASDOOR_DUMP_DIR         if set, mysqldump here before switching
+#   CASDOOR_MYSQL_DATABASE   database name (required when dumping)
+#   CASDOOR_MYSQL_USER       (default: root)
+#   CASDOOR_MYSQL_PASSWORD   optional; otherwise uses ~/.my.cnf / socket auth
+#   CASDOOR_HEALTH_TIMEOUT   seconds to wait for /api/health after start (default: 180)
+#   NODE_OPTIONS             (default: --max-old-space-size=4096)
+set -euo pipefail
+
+REF="${1:-}"
+if [[ -z "${REF}" || "${REF}" == "-h" || "${REF}" == "--help" ]]; then
+  echo "Usage: $0 <tag | remote/branch>" >&2
+  echo "Example: $0 fork/production" >&2
+  echo "Example: $0 v4.37.0" >&2
+  exit 1
+fi
+
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+cd "${ROOT}"
+
+SERVICE="${CASDOOR_SERVICE:-casdoor}"
+HEALTH_TIMEOUT="${CASDOOR_HEALTH_TIMEOUT:-180}"
+NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=4096}"
+export NODE_OPTIONS
+
+PREV="$(git rev-parse --short HEAD)"
+echo "Current: ${PREV} ($(git describe --tags --always HEAD 2>/dev/null || true))"
+echo "Target:  ${REF}"
+
+# Fetch and resolve before stopping the service, so a typo costs no downtime.
+git fetch --all --tags --prune
+if ! git rev-parse --verify --quiet "${REF}^{commit}" >/dev/null; then
+  echo "Not a tag or remote branch: ${REF}" >&2
+  exit 1
+fi
+
+systemctl stop "${SERVICE}"
+
+if [[ -n "${CASDOOR_DUMP_DIR:-}" ]]; then
+  if [[ -z "${CASDOOR_MYSQL_DATABASE:-}" ]]; then
+    echo "CASDOOR_DUMP_DIR is set but CASDOOR_MYSQL_DATABASE is empty" >&2
+    exit 1
+  fi
+  mkdir -p "${CASDOOR_DUMP_DIR}"
+  DUMP="${CASDOOR_DUMP_DIR}/casdoor-${PREV}.sql"
+  dump_args=(--single-transaction --routines --triggers -u "${CASDOOR_MYSQL_USER:-root}")
+  if [[ -n "${CASDOOR_MYSQL_PASSWORD:-}" ]]; then
+    dump_args+=("-p${CASDOOR_MYSQL_PASSWORD}")
+  fi
+  echo "Dumping ${CASDOOR_MYSQL_DATABASE} -> ${DUMP}"
+  mysqldump "${dump_args[@]}" "${CASDOOR_MYSQL_DATABASE}" > "${DUMP}"
+fi
+
+# Untracked files (this script) are not stashed, so they must not count here.
+STASHED=0
+if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
+  git stash push -m "prod local before ${PREV}"
+  STASHED=1
+fi
+
+git checkout --detach "${REF}"
+
+if [[ "${STASHED}" -eq 1 ]]; then
+  git stash pop
+fi
+
+if ! git diff --quiet "${PREV}" -- web/yarn.lock web/package.json 2>/dev/null; then
+  rm -rf web/node_modules
+fi
+rm -rf web/build-temp
+
+(
+  cd web
+  yarn install --frozen-lockfile
+  yarn build
+)
+
+go build -o casdoor .
+
+systemctl reset-failed "${SERVICE}" 2>/dev/null || true
+systemctl start "${SERVICE}"
+
+PORT="$(sed -n 's/^[[:space:]]*httpport[[:space:]]*=[[:space:]]*\([0-9]*\).*/\1/p' conf/app.conf | head -n1)"
+PORT="${PORT:-8000}"
+echo "Waiting for http://127.0.0.1:${PORT}/api/health (up to ${HEALTH_TIMEOUT}s)..."
+for ((i = 0; i < HEALTH_TIMEOUT; i += 3)); do
+  if curl -fsS -o /dev/null "http://127.0.0.1:${PORT}/api/health"; then
+    echo "Casdoor is up."
+    echo "Now: $(git rev-parse --short HEAD) (${REF})"
+    echo "Was: ${PREV}"
+    [[ -n "${DUMP:-}" ]] && echo "Dump: ${DUMP}"
+    exit 0
+  fi
+  if systemctl is-failed --quiet "${SERVICE}"; then
+    break
+  fi
+  sleep 3
+done
+
+echo "Casdoor did not come up. Last log lines:" >&2
+journalctl -u "${SERVICE}" -n 60 --no-pager >&2
+echo "Was: ${PREV} (roll back with: $0 ${PREV})" >&2
+[[ -n "${DUMP:-}" ]] && echo "Dump: ${DUMP}" >&2
+exit 1
